@@ -1,0 +1,18 @@
+# Build output of mkosi.
+/mkosi.output/
+/mkosi.cache/
+/mkosi.builddir/
+
+# Python (pmm).
+__pycache__/
+*.py[cod]
+
+# Local secrets and signing keys.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local Claude Code settings.
+.claude/settings.local.json
