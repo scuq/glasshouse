@@ -1,10 +1,9 @@
 # Now
 
 Focus:
-- F001 Install script for a minimal Debian
+- F002 Test harness on a Debian virtual machine
 
 Next:
-- F002 Test harness on a Debian virtual machine
 - F003 Repository layout, eBPF build, and the package of the hub
 - F004 Subject inventory from the cgroup tree
 - F005 Connection record in the mode observe
