@@ -1,0 +1,47 @@
+[Unit]
+Description=glasshouse policy hub
+Documentation=https://github.com/scuq/glasshouse/blob/main/docs/core.md
+# The hub starts before the first user session, thus no program of a user
+# runs before the programs of the hub are attached (docs/core.md).
+Before=systemd-user-sessions.service
+After=local-fs.target
+
+[Service]
+Type=notify
+ExecStart=/usr/sbin/glasshouse-hub
+# A stop leaves the programs attached. "glasshouse-hub -remove" detaches them.
+Restart=on-failure
+RestartSec=2
+
+# The hub loads eBPF programs and attaches them to the cgroup root:
+# CAP_BPF for the programs and maps, CAP_NET_ADMIN for the socket hooks,
+# CAP_PERFMON for the helpers that read the current task.
+CapabilityBoundingSet=CAP_BPF CAP_NET_ADMIN CAP_PERFMON
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service bpf
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX
+# The pins of the programs and maps.
+ReadWritePaths=/sys/fs/bpf
+RuntimeDirectory=glasshouse
+StateDirectory=glasshouse
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

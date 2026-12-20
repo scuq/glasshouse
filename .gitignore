@@ -16,3 +16,6 @@ __pycache__/
 
 # Local Claude Code settings.
 .claude/settings.local.json
+
+# Build output of glasshouse.
+/dist/

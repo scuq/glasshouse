@@ -1,0 +1,15 @@
+# The development image of glasshouse: the eBPF compiler and QEMU for the
+# test machines. A developer computer needs only podman and Go.
+#
+#   podman build -t localhost/glasshouse-dev tools
+FROM docker.io/library/debian:trixie
+
+RUN apt-get update -qq && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+      ca-certificates curl openssh-client xorriso \
+      clang llvm libbpf-dev linux-libc-dev \
+      qemu-system-arm qemu-efi-aarch64 qemu-system-x86 qemu-utils ovmf && \
+    rm -rf /var/lib/apt/lists/*
+
+# The headers of the eBPF programs use the names of the generic asm directory.
+RUN ln -s "/usr/include/$(uname -m)-linux-gnu/asm" /usr/include/asm

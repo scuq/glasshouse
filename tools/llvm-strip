@@ -1,0 +1,3 @@
+#!/bin/sh
+# llvm-strip runs llvm-strip of the development image (tools/dev).
+exec "$(dirname "$0")/dev" llvm-strip "$@"

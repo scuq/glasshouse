@@ -1,0 +1,8 @@
+#!/bin/sh
+# dev runs a command in the development image, with the repository and /tmp
+# at the same paths as on the computer. tools/clang and tools/llvm-strip use
+# it, thus bpf2go works on a computer with no clang.
+set -eu
+repo=$(cd "$(dirname "$0")/.." && pwd)
+podman image exists localhost/glasshouse-dev || podman build -q -t localhost/glasshouse-dev "$repo/tools" >/dev/null
+exec podman run --rm -i -v "$repo:$repo:z" -v /tmp:/tmp:z -w "$PWD" localhost/glasshouse-dev "$@"

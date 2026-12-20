@@ -1,0 +1,3 @@
+#!/bin/sh
+# clang runs clang of the development image (tools/dev).
+exec "$(dirname "$0")/dev" clang "$@"
