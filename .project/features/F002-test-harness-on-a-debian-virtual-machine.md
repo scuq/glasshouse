@@ -1,7 +1,7 @@
 ---
 id: F002
 title: Test harness on a Debian virtual machine
-status: in_progress
+status: done
 phase: P01
 tags: [test]
 decisions: [ADR-005, ADR-018]
@@ -19,3 +19,4 @@ One command installs glasshouse on a clean Debian virtual machine and checks it 
 - A run in Hyper-V has its own written steps.
 
 ## Acceptance
+test/vm.sh test passes all five checks on arm64 (local, TCG) and amd64 (local, full emulation), and in GitHub Actions on amd64 with KVM (run 50675177154, job vm). docs/testing.md gives the steps for Hyper-V.

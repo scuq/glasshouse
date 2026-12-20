@@ -1,10 +1,9 @@
 # Now
 
 Focus:
-- F002 Test harness on a Debian virtual machine
+- F003 Repository layout, eBPF build, and the package of the hub
 
 Next:
-- F003 Repository layout, eBPF build, and the package of the hub
 - F006 Varlink interface of the hub and the first ghctl
 
 Blockers:
