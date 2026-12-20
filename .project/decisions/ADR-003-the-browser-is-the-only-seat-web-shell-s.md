@@ -1,10 +1,10 @@
 ---
 id: ADR-003
 title: The browser is the only seat: web shell, and Linux apps only from containers
-status: accepted
+status: superseded
 date: 2026-12-19
 tags: [scope, farglass]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

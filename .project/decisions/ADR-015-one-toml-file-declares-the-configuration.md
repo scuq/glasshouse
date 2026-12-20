@@ -1,10 +1,10 @@
 ---
 id: ADR-015
 title: One TOML file declares the configuration of a machine
-status: accepted
+status: superseded
 date: 2026-12-20
 tags: [admin, config]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

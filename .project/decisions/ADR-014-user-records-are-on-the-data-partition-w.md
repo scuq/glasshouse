@@ -1,10 +1,10 @@
 ---
 id: ADR-014
 title: User records are on the data partition, with passkeys, and a directory service comes later
-status: accepted
+status: superseded
 date: 2026-12-20
 tags: [security, users]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

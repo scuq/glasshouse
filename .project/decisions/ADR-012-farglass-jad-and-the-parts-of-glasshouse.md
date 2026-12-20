@@ -1,10 +1,10 @@
 ---
 id: ADR-012
 title: farglass, jad, and the parts of glasshouse come into the image as Debian packages
-status: accepted
+status: superseded
 date: 2026-12-20
 tags: [build, base, packaging]
-superseded_by:
+superseded_by: ADR-017
 files: []
 ---
 

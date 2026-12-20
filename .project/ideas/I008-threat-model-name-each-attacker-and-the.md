@@ -7,15 +7,8 @@ promoted_to:
 ---
 
 ## Idea
-Write one list of the attackers:
-
-- A remote person without an account.
-- A user against a different user.
-- An app against its user.
-- A person with the disk.
-- The operator of the hypervisor host.
-
-For each one, name the decision that stops them, or say that nothing does.
+`docs/security.md` has the first threat model: a table of the attackers, what stops each one, and what does not.
+Review the table after each spike of P02 and P03, and add an attacker that the table does not have.
 
 ## Why
-ADR-006 to ADR-010 are defenses without a written attacker. Without the list, a spike cannot show that a defense is sufficient or that one is missing.
+A defense without a written attacker cannot be tested. The table shows that an app of the host can read the files of its user, which no decision stops.

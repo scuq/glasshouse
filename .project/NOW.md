@@ -1,13 +1,13 @@
 # Now
 
 Focus:
-- I012 Test harness: start an image in a virtual machine and check it without an operator
+- F001 Install script for a minimal Debian
 
 Next:
-- Spikes for the proposed decisions: ADR-006, ADR-007, ADR-008, ADR-009
-- Debian packages of farglass and jad (ADR-012)
-- I008 Threat model
-- I014 jad as a part of the farglass shell
+- F002 Test harness on a Debian virtual machine
+- F003 Repository layout, eBPF build, and the package of the hub
+- F004 Subject inventory from the cgroup tree
+- F005 Connection record in the mode observe
 
 Blockers:
-- I012 needs SSH access to the Mac with QEMU and swtpm
+- F002 needs SSH access to the Mac with QEMU, or root on the development computer

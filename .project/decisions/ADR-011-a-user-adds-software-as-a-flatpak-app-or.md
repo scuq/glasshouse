@@ -1,10 +1,10 @@
 ---
 id: ADR-011
 title: An app is a recipe that the app service builds and runs as a container
-status: accepted
+status: superseded
 date: 2026-12-19
 tags: [apps, storage, security]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

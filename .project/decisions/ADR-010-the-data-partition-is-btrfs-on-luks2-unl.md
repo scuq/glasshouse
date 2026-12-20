@@ -1,10 +1,10 @@
 ---
 id: ADR-010
 title: The data partition is btrfs on LUKS2, unlocked by the TPM, or by a passphrase at boot
-status: accepted
+status: superseded
 date: 2026-12-19
 tags: [storage, security, backup, recovery]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

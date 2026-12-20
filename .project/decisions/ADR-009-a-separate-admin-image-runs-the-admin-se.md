@@ -1,10 +1,10 @@
 ---
 id: ADR-009
 title: A separate admin image runs the admin service and is the rescue system
-status: proposed
+status: superseded
 date: 2026-12-19
 tags: [admin, recovery, update, hub]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

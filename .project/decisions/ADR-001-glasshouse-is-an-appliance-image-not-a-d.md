@@ -1,10 +1,10 @@
 ---
 id: ADR-001
 title: glasshouse is an appliance image, not a distribution
-status: accepted
+status: superseded
 date: 2026-12-19
 tags: [scope, security]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

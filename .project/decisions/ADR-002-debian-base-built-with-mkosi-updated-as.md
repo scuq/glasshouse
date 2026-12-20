@@ -1,10 +1,10 @@
 ---
 id: ADR-002
 title: Debian base, built with mkosi, updated as A/B images
-status: accepted
+status: superseded
 date: 2026-12-19
 tags: [base, update]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

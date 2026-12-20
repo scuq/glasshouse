@@ -1,10 +1,10 @@
 ---
 id: ADR-013
 title: First boot: a one-time PIN claims the machine, and the certificate comes from ACME DNS-01 or an own CA
-status: accepted
+status: superseded
 date: 2026-12-20
 tags: [security, first-boot, tls]
-superseded_by:
+superseded_by: ADR-016
 files: []
 ---
 

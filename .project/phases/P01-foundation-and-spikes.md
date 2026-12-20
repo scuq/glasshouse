@@ -1,13 +1,13 @@
 ---
 id: P01
-title: Foundation and spikes
-status: planned
+title: A Debian machine that becomes glasshouse with one script
+status: in_progress
 ---
 
 ## Goal
-A repository that builds one bootable image, the design decisions accepted or changed, and each risky assumption proved or refuted by a spike.
+A minimal Debian that becomes glasshouse with one install script, from the apt repositories of farglass and jad. Each risky assumption of the security core has a spike.
 
 ## Exit criteria
-An image boots in QEMU on amd64 and arm64 and in Hyper-V, and it shows the farglass login in a browser.
-Each proposed decision is accepted or changed.
-The test harness of I012 starts an image and checks it without an operator.
+On a minimal Debian in QEMU and in Hyper-V, the install script of ADR-018 installs glasshouse, and a browser shows the farglass login.
+The test harness of I012 does that install and checks it without an operator.
+ADR-006, ADR-007, and ADR-008 are accepted or changed.
