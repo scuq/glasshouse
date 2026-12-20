@@ -5,8 +5,8 @@
 The glasshouse core is the policy hub.
 It is one daemon that knows each user, app, and service of a machine and decides what each one can reach.
 This document gives its parts, its model, and its interfaces.
-No part exists, and the three decisions behind it are proposed.
-The plan has four phases after the install, P02 to P05.
+The hub records each connection and refuses none, and `ghctl` reads it through Varlink.
+The rules and the mode enforce come in P03.
 Read `docs/security.md` for the rules and `docs/management.md` for the admin service.
 
 ## Description
@@ -55,21 +55,30 @@ An operator changes the mode when the record shows what the rules must permit.
 The clients use Varlink on the socket `/run/glasshouse/hub.sock`.
 The interface is `io.glasshouse.Hub`.
 The hub gets the user and the cgroup of each caller from the socket, not from the message.
+The file `internal/hubapi/io.glasshouse.Hub.varlink` is the interface description, and a test compares it with the code.
 
 | Method | Caller | Task |
 |---|---|---|
+| `Caller` | Each user | Give the user, the operator right, and the subject of the caller |
 | `Subjects` | Each user, for their own subjects | List the subjects with their zone |
 | `Rules` | Each user, for their own subjects | List the rules and the grants |
 | `Request` | A client, for a subject of its user | Ask for a grant |
 | `Answer` | The user of the subject, or an operator | Permit or refuse a request, with an end time |
 | `Revoke` | The user of the subject, or an operator | End a grant |
 | `Events` | Each user, for their own subjects | A stream of the connections, the refusals, and the changes |
-| `Mode` | An operator | Read or set the mode |
+| `Mode` | Each user reads, an operator sets | Read or set the mode |
 | `Policy` | An operator | Read, check, and replace the global policy |
 | `Stats` | An operator | Counters for each subject and each rule |
 
-An operator is a member of the group `glasshouse-admin`.
+An operator is the user root or a member of the group `glasshouse-admin`.
+The package of the hub makes the group.
+The hub reads the groups of a caller from the socket at connect time, thus a new member must connect again.
 A user can give a grant only inside the limits of the global policy.
+
+The methods `Caller`, `Subjects`, `Events`, `Mode`, and `Stats` work (F006).
+`Mode` accepts only `observe` until the mode enforce exists, and `Stats` gives the counters of the eBPF programs, not yet for each subject.
+The hub limits the connections to 256, and to 16 for each user.
+A client that follows the events and is more than 1024 events behind loses its connection, thus a slow client cannot make the hub wait.
 
 ### The files
 
@@ -142,6 +151,7 @@ If the hub stops, the kernel continues to enforce the last rules, and no new gra
 At a new start, the hub gives each pinned link its new program.
 After a new boot, no rule applies until the hub runs.
 An operator with root can remove the programs with `glasshouse-hub -remove`.
+The option `-socket` changes the path of the socket, for a test.
 That is the way out if a rule locks the operator out.
 
 ### The plan

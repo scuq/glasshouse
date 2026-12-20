@@ -18,9 +18,10 @@ The commands:
 
 | Command | What it does |
 |---|---|
-| `test` | `up`, `install`, `check`, then `down`. The exit status is 1 if a check fails |
+| `test` | `up`, `install`, `hub`, `check`, then `down`. The exit status is 1 if a check fails |
 | `up` | Starts the machine and waits for SSH |
 | `install` [*arg*] | Copies `install.sh` to the machine and runs it as root with *arg* |
+| `hub` | Installs the newest package of the hub from `dist/` over the package of the apt repository, if `GLASSHOUSE_LOCAL_HUB` is set |
 | `check` | Runs the checks |
 | `ssh` [*cmd*] | Runs *cmd* on the machine as the user `tester`, or opens a shell |
 | `copy` *file* *dir* | Copies *file* to *dir* on the machine |
@@ -38,9 +39,12 @@ The checks:
 1. farglass serves its login page on port 8443.
 2. The jad gateway answers on port 7433.
 3. `glasshouse-hub` runs in the mode observe.
-4. `farglass-client` is not installed.
-5. jad runs for alice with no manual `jad install`. The test turns on linger for alice, which starts her user manager as a login does.
-6. A second run of `install.sh` changes nothing.
+4. `ghctl` shows the mode and the subjects of the caller.
+5. A user sees only their own subjects, and an operator sees all.
+6. `ghctl events` shows a connection of the caller.
+7. `farglass-client` is not installed.
+8. jad runs for alice with no manual `jad install`. The test turns on linger for alice, which starts her user manager as a login does.
+9. A second run of `install.sh` changes nothing.
 
 ### Hyper-V
 
@@ -58,6 +62,9 @@ The script does not drive Hyper-V. Test a Hyper-V machine by hand:
 
 `GLASSHOUSE_KEEP`
 : If set, `test` does not stop the machine at the end.
+
+`GLASSHOUSE_LOCAL_HUB`
+: If set, `test` installs the package of the hub from `dist/`, thus the checks test a hub before its release. Run `make debs` first. The workflow `ci` sets it.
 
 `GLASSHOUSE_WAIT_SSH`
 : The time in seconds that `up` waits for SSH. The default is 900.
@@ -79,6 +86,13 @@ Test the install on the architecture of this computer:
 
 ```sh
 test/vm.sh test
+```
+
+Test a local build of the hub:
+
+```sh
+make debs
+GLASSHOUSE_LOCAL_HUB=1 test/vm.sh test
 ```
 
 Keep the machine, then look at the journal of farglass:

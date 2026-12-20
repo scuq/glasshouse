@@ -110,12 +110,21 @@ The client and `ghctl` use the same API.
 `ghctl` has two ways to a machine.
 On the machine, it uses the socket of the hub.
 From a different computer, it uses the API of the admin service with a token.
+`ghctl status`, `ghctl subjects`, and `ghctl events` work on the machine (F006).
+The other commands come with their features.
+
+**ghctl** [**-socket** *path*] [**-json**] *command*
+
+The option `-socket` gives the path of the socket of the hub. The default is `/run/glasshouse/hub.sock`.
+The option `-json` writes one JSON object for each line, for a script.
+A user sees only their own subjects and events, and an operator sees all.
+The exit status is 0 on success, 1 if the hub refuses or cannot be reached, and 2 for a wrong command.
 
 | Command | Task |
 |---|---|
-| `ghctl status` | The mode of the hub, the alerts, and the versions |
+| `ghctl status` | The versions, the mode of the hub, the caller, and for an operator the counters. The alerts come with the admin service |
 | `ghctl subjects` | The subjects with their zone |
-| `ghctl events` | Follow the connections and the refusals |
+| `ghctl events` | Follow the connections and the refusals, until Ctrl+C |
 | `ghctl requests`, `ghctl answer` | List and answer the requests |
 | `ghctl policy show`, `ghctl policy check`, `ghctl policy apply` | Read, check, and replace the global policy |
 | `ghctl mode` | Read or set the mode of the hub |

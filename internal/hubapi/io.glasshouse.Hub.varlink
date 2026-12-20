@@ -1,0 +1,74 @@
+# The interface of the policy hub of glasshouse (docs/core.md).
+#
+# The hub gets the user, the groups, and the process of the caller from the
+# socket. A user sees only the subjects with their own UID. An operator, the
+# user root or a member of the group glasshouse-admin, sees all.
+interface io.glasshouse.Hub
+
+# A cgroup of the machine.
+type Subject (
+  # The cgroup ID, which is the inode number of the cgroup directory.
+  id: int,
+  # The path below the cgroup root, for example /user.slice/user-1000.slice.
+  path: string,
+  # user, app, container, service, or other.
+  kind: string,
+  # edge, system, user, or app.
+  zone: string,
+  # The user of the cgroup. Absent for a cgroup of the system.
+  uid: ?int,
+  # The systemd unit, for example ssh.service.
+  unit: ?string
+)
+
+# One connection, one send to an address, or one bind.
+type Event (
+  # The time in RFC 3339 format, with nanoseconds.
+  time: string,
+  # connect, sendmsg, or bind.
+  hook: string,
+  protocol: string,
+  # The address and port, for example 192.0.2.10:443.
+  target: string,
+  # loopback, private, public, or any.
+  class: string,
+  subject: Subject,
+  # False when the hub did not know the cgroup and used a parent.
+  exact: bool,
+  pid: int,
+  uid: int,
+  comm: string,
+  # The calls with the same key since the last event of that key.
+  count: int,
+  # The decision of the mode enforce: permit or refuse.
+  enforce: string,
+  reason: string
+)
+
+# The user, the operator right, and the subject of the caller.
+method Caller() -> (uid: int, operator: bool, subject: ?Subject)
+
+# The subjects that the caller can see.
+method Subjects() -> (subjects: []Subject)
+
+# The events of the subjects that the caller can see, as they occur.
+# The call needs "more". The hub closes a client that reads too slowly.
+method Events() -> (event: Event)
+
+# Read the mode, or set it with set. Only an operator can set the mode.
+method Mode(set: ?string) -> (mode: string)
+
+# The counters of the hub. Only an operator can read them.
+method Stats() -> (
+  calls: int,
+  events: int,
+  dropped: int,
+  subjects: int,
+  clients: int
+)
+
+# The caller is not an operator.
+error PermissionDenied (method: string)
+
+# The hub does not have this mode.
+error ModeUnavailable (mode: string)

@@ -12,6 +12,8 @@
 #   up              start the machine and wait for SSH
 #   install [ARG]   copy install.sh and run it as root with ARG
 #   check           run the checks of F002
+#   hub             install the package of the hub from dist/, if
+#                   GLASSHOUSE_LOCAL_HUB is set; the test does it after install
 #   ssh [CMD]       run CMD on the machine as the user tester, or open a shell
 #   copy FILE DIR   copy FILE to DIR on the machine
 #   down            stop the machine and remove its disk
@@ -151,6 +153,20 @@ cmd_copy() {
 	on "sudo install -D -m 0755 /tmp/copy '$2/$(basename "$1")'"
 }
 
+# cmd_hub installs the package of the hub from a local build over the
+# package of the apt repository, thus a test can check a hub before its release.
+cmd_hub() {
+	[ -n "${GLASSHOUSE_LOCAL_HUB:-}" ] || return 0
+	deb=""
+	for f in "$repo"/dist/glasshouse-hub_*_"$arch".deb; do
+		[ -f "$f" ] || continue
+		if [ -z "$deb" ] || [ "$f" -nt "$deb" ]; then deb=$f; fi
+	done
+	[ -n "$deb" ] || die "no package of the hub in dist/, run make debs first"
+	cmd_copy "$deb" /tmp/glasshouse
+	on "sudo dpkg -i /tmp/glasshouse/$(basename "$deb")"
+}
+
 cmd_install() {
 	cmd_copy "$repo/install.sh" /tmp/glasshouse
 	# The test builds no image of jad at the first login: that takes long.
@@ -183,6 +199,21 @@ cmd_check() {
 		pass "glasshouse-hub runs in the mode observe"
 	else
 		fail "glasshouse-hub runs in the mode observe"
+	fi
+	if on 'ghctl status | grep -q "^mode  *observe" && ghctl subjects | grep -q " /user.slice/user-$(id -u).slice$"'; then
+		pass "ghctl shows the mode and the subjects of the caller"
+	else
+		fail "ghctl shows the mode and the subjects of the caller"
+	fi
+	if on '! ghctl subjects | grep -q " /system.slice/ssh.service$" && sudo ghctl subjects | grep -q " /system.slice/ssh.service$"'; then
+		pass "a user sees only their own subjects, an operator sees all"
+	else
+		fail "a user sees only their own subjects, an operator sees all"
+	fi
+	if on 'timeout 20 ghctl events > /tmp/events & sleep 2; curl -s -o /dev/null -m 3 http://192.0.2.1/ ; wait; grep -q "192.0.2.1:80" /tmp/events'; then
+		pass "ghctl events shows a connection of the caller"
+	else
+		fail "ghctl events shows a connection of the caller"
 	fi
 	if on '! dpkg-query -W -f "\${db:Status-Status}" farglass-client 2>/dev/null | grep -qx installed'; then
 		pass "farglass-client is not installed"
@@ -225,6 +256,7 @@ cmd_test() {
 	cmd_up
 	rc=0
 	cmd_install || rc=1
+	[ $rc -ne 0 ] || cmd_hub || rc=1
 	[ $rc -ne 0 ] || cmd_check || rc=1
 	[ -n "${GLASSHOUSE_KEEP:-}" ] || cmd_down
 	return $rc
@@ -237,6 +269,7 @@ case $command in
 test) cmd_test ;;
 up) cmd_up ;;
 install) cmd_install "$@" ;;
+hub) cmd_hub ;;
 check) cmd_check ;;
 ssh) on "$@" ;;
 copy) cmd_copy "$@" ;;

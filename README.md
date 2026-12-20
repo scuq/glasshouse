@@ -4,8 +4,8 @@
 
 glasshouse will be a normal Debian installation that you use through a web browser.
 One install script installs farglass, jad, the policy hub, and the GNOME and KDE parts that Linux apps need.
-The packages come from the apt repositories of farglass, jad, and glasshouse.
 The install script works, and the hub records each connection with its user and app and refuses none.
+`ghctl` shows the subjects and the connections of a user, and the enforcement comes next.
 Read `docs/install.md` first.
 
 ## Description
@@ -68,6 +68,7 @@ A machine can be on a LAN or on the public internet (ADR-004, accepted).
 Four decisions are accepted, and four are proposed.
 The install script and the test machine work on amd64 and arm64, also in GitHub Actions (F001, F002).
 The hub knows each cgroup as a subject and records each connection with its subject in the journal (F004, F005).
+`ghctl` reads the subjects and follows the connections through the Varlink interface of the hub (F006).
 The first spikes ran, and `docs/security.md` gives their results.
 Each release tag publishes the package of the hub in the signed apt repository of glasshouse (F003).
 
@@ -99,6 +100,7 @@ The decisions stay in the records for a later phase.
 - `test/vm.sh`: the test machine in QEMU.
 - `cmd/glasshouse-hub/`, `internal/`, `bpf/`: the hub and its eBPF programs.
 - `cmd/ghctl/`: the command-line client.
+- `internal/hubapi/io.glasshouse.Hub.varlink`: the interface description of the hub.
 - `packaging/`: the Debian package and the apt repository of the hub.
 - `tools/`: the development image with clang and QEMU.
 - `docs/install.md`: the install script.
@@ -119,6 +121,11 @@ Install glasshouse on a minimal Debian and let the user alice log in:
 Test the install script on a Debian test machine:
 
     test/vm.sh test
+
+Show your subjects, then follow the connections of all users as an operator:
+
+    ghctl subjects
+    sudo ghctl events
 
 Run the tests and build the hub and its packages for amd64 and arm64:
 

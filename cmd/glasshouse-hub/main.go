@@ -1,9 +1,11 @@
 // Command glasshouse-hub is the policy hub of glasshouse (ADR-006). It knows
 // each cgroup of the machine as a subject and records each connection with
-// its subject. In the mode observe, it refuses nothing (F004, F005).
+// its subject. In the mode observe, it refuses nothing (F004, F005). Its
+// clients use the Varlink interface io.glasshouse.Hub (F006).
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,9 +18,11 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"github.com/scuq/glasshouse/internal/hubapi"
 	"github.com/scuq/glasshouse/internal/journal"
 	"github.com/scuq/glasshouse/internal/record"
 	"github.com/scuq/glasshouse/internal/subject"
+	"github.com/scuq/glasshouse/internal/varlink"
 	"github.com/scuq/glasshouse/internal/version"
 )
 
@@ -31,6 +35,7 @@ func run() int {
 	pin := flag.String("pin-path", record.PinPath, "the directory of the pinned programs and maps")
 	scan := flag.Duration("scan-interval", 2*time.Second, "the time between two scans of the cgroup tree")
 	statsEvery := flag.Duration("stats-interval", time.Minute, "the time between two records of the counters")
+	socket := flag.String("socket", hubapi.Socket, "the path of the Varlink socket")
 	remove := flag.Bool("remove", false, "detach the programs, remove the pins, and stop")
 	showVersion := flag.Bool("version", false, "print the version and stop")
 	flag.Parse()
@@ -66,11 +71,30 @@ func run() int {
 	}
 	defer l.Close()
 
+	// Each user can connect. The hub decides what a caller sees from the
+	// credentials of the socket.
+	hub := &hubapi.Hub{Inventory: inv, Stats: l.Stats}
+	svc := &varlink.Service{Vendor: "glasshouse", Product: "glasshouse-hub", Version: version.Version,
+		URL: "https://github.com/scuq/glasshouse"}
+	svc.Add(hub.Interface())
+	sock, err := varlink.Listen(*socket, 0o666)
+	if err != nil {
+		return fail(fmt.Errorf("listen on %s: %w", *socket, err))
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		if err := svc.Serve(ctx, sock); err != nil {
+			_ = j.Send(journal.PriErr, "the socket stops: "+err.Error(), nil)
+		}
+	}()
+
 	_ = j.Send(journal.PriNotice, "glasshouse-hub records in the mode observe", map[string]string{
 		"GLASSHOUSE_VERSION":  version.Version,
 		"GLASSHOUSE_MODE":     "observe",
 		"GLASSHOUSE_SUBJECTS": strconv.Itoa(len(inv.All())),
 		"GLASSHOUSE_REUSED":   strconv.Itoa(reused),
+		"GLASSHOUSE_SOCKET":   *socket,
 	})
 	notify("READY=1")
 
@@ -104,6 +128,7 @@ func run() int {
 		<-sig
 		notify("STOPPING=1")
 		close(stop)
+		cancel()
 		// Close ends Next. The pinned links stay attached.
 		l.Close()
 	}()
@@ -122,6 +147,7 @@ func run() int {
 		ev := record.Build(raw, inv, boot)
 		pri, msg, fields := format(ev)
 		_ = j.Send(pri, msg, fields)
+		hub.Publish(ev)
 	}
 }
 

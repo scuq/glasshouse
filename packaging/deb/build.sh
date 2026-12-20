@@ -38,10 +38,14 @@ Source: https://github.com/scuq/glasshouse
 COPY
 chmod 0644 "$root/usr/share/doc/glasshouse-hub/copyright"
 
+# The members of the group glasshouse-admin are the operators of the hub.
 # The unit starts at the install and again after an update.
 cat >"$root/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
+if [ "$1" = configure ] && ! getent group glasshouse-admin >/dev/null; then
+	groupadd --system glasshouse-admin
+fi
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
 	systemctl daemon-reload
 	systemctl enable glasshouse-hub.service >/dev/null
@@ -75,14 +79,15 @@ Version: $version
 Architecture: $arch
 Maintainer: glasshouse <scuq@users.noreply.github.com>
 Installed-Size: $size
-Depends: systemd
+Depends: systemd, passwd
 Section: admin
 Priority: optional
 Homepage: https://github.com/scuq/glasshouse
 Description: policy hub of glasshouse
  glasshouse-hub knows each cgroup of the machine as a subject and records
  each connection with its user and app. It attaches eBPF programs to the
- cgroup root. ghctl is its command-line client.
+ cgroup root. Its clients use the Varlink interface io.glasshouse.Hub on
+ /run/glasshouse/hub.sock. ghctl is its command-line client.
 CONTROL
 mkdir -p "$out"
 dpkg-deb --root-owner-group -Zxz --build "$root" "$out/glasshouse-hub_${version}_${arch}.deb" >/dev/null
