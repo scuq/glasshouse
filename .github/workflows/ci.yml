@@ -36,7 +36,7 @@ jobs:
       - name: Known defects of the dependencies
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: Build the packages
-        run: make debs VERSION=0~ci${{ github.run_number }}
+        run: make debs VERSION=0~dev.ci${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: debs
