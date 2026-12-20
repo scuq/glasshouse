@@ -157,11 +157,9 @@ cmd_copy() {
 # package of the apt repository, thus a test can check a hub before its release.
 cmd_hub() {
 	[ -n "${GLASSHOUSE_LOCAL_HUB:-}" ] || return 0
-	deb=""
-	for f in "$repo"/dist/glasshouse-hub_*_"$arch".deb; do
-		[ -f "$f" ] || continue
-		if [ -z "$deb" ] || [ "$f" -nt "$deb" ]; then deb=$f; fi
-	done
+	# The build names the packages, thus ls is safe here.
+	# shellcheck disable=SC2012
+	deb=$(ls -t "$repo"/dist/glasshouse-hub_*_"$arch".deb 2>/dev/null | head -n 1)
 	[ -n "$deb" ] || die "no package of the hub in dist/, run make debs first"
 	cmd_copy "$deb" /tmp/glasshouse
 	on "sudo dpkg -i /tmp/glasshouse/$(basename "$deb")"
