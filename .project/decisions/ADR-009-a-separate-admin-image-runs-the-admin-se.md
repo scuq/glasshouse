@@ -25,7 +25,7 @@ The machine uses the admin image in two modes:
 - Usual mode: the main system attaches the admin image as a portable service of systemd. The admin service runs from its own file tree on the kernel of the main system.
 - Rescue mode: the boot loader starts the admin image as the system, with its own kernel. The main root does not run.
 
-The boot loader counts the boot tries. If the two slots of the main root fail, it starts the rescue mode. An operator can also select the rescue mode for the next boot.
+The boot loader counts the boot tries. A boot of a main slot is good only when farglass serves the login page. If the two slots of the main root fail, it starts the rescue mode. An operator can also select the rescue mode for the next boot.
 
 The admin service does these tasks:
 
@@ -33,7 +33,7 @@ The admin service does these tasks:
 - It writes the global policy. It sends each change to the hub, and the hub decides and enforces (ADR-006).
 - It collects the events and the metrics of the hub and of the cgroups, and it keeps the history (I007).
 - It controls the updates and the rollback of the two images.
-- It makes and restores the backup of the data partition.
+- It makes and restores the backup of the data partition. The targets are S3-compatible storage and an SSH or SFTP server.
 
 In rescue mode, the admin service has the same page with fewer functions.
 An operator can select a slot, write an image again, check and repair a filesystem, back up, and restore.
@@ -41,9 +41,10 @@ An operator can select a slot, write an image again, check and repair a filesyst
 ## Consequences
 - The disk has six partitions or more: the boot partition, two for the main root, two for the admin image, and the data partition. The admin image must be small.
 - An update of one image cannot break the other image. The API between the admin service and the hub must stay compatible across versions, because the two images change at different times.
-- The admin port is a second public door (ADR-004). It is in the zone edge of ADR-007, with the same limits and the same first-boot trust (I001).
-- The rescue mode has its own login, apart from the accounts of the main system. The first boot sets it (I001). It cannot be on the data partition, because the data partition can be the defect. The place of its record is open: a credential that the TPM seals on the boot partition is the candidate.
+- The admin port is a second public door (ADR-004). It is in the zone edge of ADR-007, with the same limits and the same certificate (ADR-013).
+- The rescue mode has its own login, apart from the accounts of the main system. The first boot sets it (ADR-013). ADR-014 gives the place of its record.
 - A backup in usual mode needs a snapshot of the data partition. ADR-010 gives the filesystem and the encryption.
 - The hub keeps no history and has no dashboard. The admin service has fewer privileges than the hub and its own AppArmor profile (ADR-008).
-- This decision gives the emergency path of I002 and the API of I005. The name of the command stays open.
+- The command-line client of the API is `ghctl`, a Go program. It changes the machine configuration only through the API (ADR-015).
+- The admin service and the app service are Go programs, as the hub is (ADR-006).
 - A spike must prove two points. A portable service can reach the socket of the hub and the cgroup tree. The boot loader starts the admin image after the main slots fail.

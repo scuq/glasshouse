@@ -1,9 +1,9 @@
 ---
 id: I009
 title: Users, roles, and login records on a read-only root
-status: open
+status: promoted
 tags: [security, users]
-promoted_to:
+promoted_to: ADR-014
 ---
 
 ## Idea

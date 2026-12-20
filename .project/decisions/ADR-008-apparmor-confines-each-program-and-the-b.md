@@ -29,7 +29,7 @@ The first image uses AppArmor, because the base is Debian (ADR-002).
 SELinux stays the alternative if a spike shows that AppArmor cannot keep the apps of two users apart.
 
 ## Consequences
-- farglass, jad, and the hub each need a profile and a test that proves the profile.
+- farglass, jad, the hub, the admin service, and the app service each need a profile and a test that proves the profile.
 - A rootless podman cannot load an AppArmor profile, thus the image must load the container profile at boot.
 - Rootless podman needs user namespaces for users without privileges. They make the attack surface of the kernel larger. A spike must show how much the profiles can limit them.
 - A change from AppArmor to SELinux later means a new policy for each service and new labels on each data volume.

@@ -18,7 +18,7 @@ The user wants segmentation, and more than one outgoing address, selected by use
 ## Decision
 Each cgroup is in one zone. No connection goes from one zone to a different zone without a rule, also on the loopback interface.
 
-- Zone edge: the public ports of the machine, which are the farglass port and the ACME port. A program at the interface (XDP or tc) applies the limits for each source address before a socket sees the packet.
+- Zone edge: the public ports of the machine, which are the farglass port, the admin port (ADR-009), and the ACME port. A program at the interface (XDP or tc) applies the limits for each source address before a socket sees the packet.
 - Zone system: update, time, DNS, and ACME. Egress goes only to the targets that the image configuration names.
 - Zone user: one zone for each user session, with the egress rules of that user.
 - Zone app: one zone for each container and each app. It has no egress without a grant.
@@ -38,6 +38,7 @@ glasshouse has no second rule set in nftables.
 ## Consequences
 - The network must give the addresses: a static pool, an IPv6 prefix, or secondary addresses from a cloud provider. If the machine has one address from DHCP, all users share it and only the zone rules apply.
 - The kernel sees addresses, not hostnames. For a rule with a hostname, the local resolver must be the only DNS path. The hub must put each answer into the map for the lifetime of the answer. Until a spike proves this, the proxy of jad stays for containers.
+- A web browser in a container needs egress to each public address. Thus a grant can name a class of targets, for example all public addresses, and not only one host.
 - The connect hooks do not see raw sockets. The user and app zones get no `CAP_NET_RAW`, and the packet program refuses what stays.
 - A user can make a cgroup below their own cgroup. The programs of the parent cgroup apply there also, thus this is no way out.
 - WebTransport and DNS use UDP without connect, thus the sendmsg hook must do the same checks.

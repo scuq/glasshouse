@@ -1,7 +1,7 @@
 ---
 id: ADR-011
-title: A user adds software as a Flatpak app or in a jad container, and an operator adds a system extension
-status: proposed
+title: An app is a recipe that the app service builds and runs as a container
+status: accepted
 date: 2026-12-19
 tags: [apps, storage, security]
 superseded_by:
@@ -10,23 +10,31 @@ files: []
 
 ## Context
 The root is read-only, thus apt does not work on a machine that runs (ADR-002).
-A new image for each program of each user is not possible.
-I003 names three candidates: Flatpak, jad containers, and system extensions of systemd.
-Each added program must run in its own cgroup, because the cgroup is the subject of each rule (ADR-006).
+ADR-003 puts each app in a container and gives the install and the start of an app to glasshouse, not to farglass.
+jad makes one container for each repo, for development. An app for a desktop has a different life: a user installs it one time and starts it many times.
+Each app must run in its own cgroup, because the cgroup is the subject of each rule (ADR-006).
+The user wants recipes: for example, a user starts Firefox from a container.
 
 ## Decision
-Software comes to a machine in three ways, and none of them changes the image.
+glasshouse has an app service. It is a client of the hub, as jad is.
 
-- Desktop apps: a user installs a Flatpak app on the data partition. Flatpak brings its own runtime, thus the app does not depend on the packages of the root. Each app starts in its own cgroup, in a zone app with no egress grant (ADR-007).
-- Development tools and services: a user makes a jad container. In the container, the package manager of any distribution works.
-- System parts, for example a driver or an agent: an operator adds a signed system extension through the admin service (ADR-009). The machine refuses an extension without a signature that it trusts.
+- A recipe is one text file that describes an app: the base image, the packages, the command, the icon, and what the app needs. The needs are a window, sound, a port for a web page, folders, and egress.
+- Install: the app service builds a container image from the recipe with rootless podman and keeps it on the data partition. It writes a desktop entry for the app into the data directory of the user.
+- Start: the launcher of farglass shows the entry. The entry calls the app service. The app service starts the container in its own cgroup, in a zone app (ADR-007). The container gets only the sockets and the folders that the recipe names and the hub grants.
+- Update: the app service builds each image again on a schedule. Thus an app gets the security updates of its packages without a new system image.
+- glasshouse supplies signed recipes. Brave is the first recipe and the web browser of the system, and Firefox is a second example. The image brings the container image of Brave ready, thus its first start needs no build.
+- A user can write a recipe. A recipe of a user gets no grant by default.
+- System parts, for example a driver or an agent: an operator adds a signed system extension through the admin service (ADR-009).
 
+jad stays the tool for development containers.
+The home directories do not permit the start of a program file. A program runs only in a container.
 apt on the host is not possible, and the root gets no writable layer.
 
 ## Consequences
-- The data partition holds the Flatpak apps and the container images, each in a subvolume with a quota (ADR-010).
-- An app updates apart from the image. The admin service must show the app updates and their age.
-- The Flatpak source is a policy of the hub: the operator sets which remote a user can use.
-- A user can also put a program file in a home directory and start it. If the home directories permit that is open.
+- The app service is a new component of glasshouse. Its split with jad needs care: the two start rootless podman containers, and only the hub can hold the grants.
+- farglass needs no change for the launcher: it reads desktop entries and starts each app in its own scope.
+- The first start of an app needs a build, which takes minutes and needs egress to the package source. A machine without that egress needs images that come ready.
+- The data of an app is in a subvolume of the user, with a quota (ADR-010). When a user removes an app, the app service can keep that data or remove it also.
+- A web app on the origin of the shell can read the session of the user. Thus each web app from a container gets a subdomain of its own, with a wildcard certificate (ADR-013).
+- A build on the machine means that two machines can have different package versions of one app. The admin service must show the age of each app image.
 - A system extension can break the next image. The admin service must check each extension against a new image before the change of the slot.
-- A spike must prove that a Flatpak app shows in the headless compositor of farglass and starts in its own cgroup.

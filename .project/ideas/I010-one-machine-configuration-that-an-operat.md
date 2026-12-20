@@ -1,9 +1,9 @@
 ---
 id: I010
 title: One machine configuration that an operator declares
-status: open
+status: promoted
 tags: [admin, config]
-promoted_to:
+promoted_to: ADR-015
 ---
 
 ## Idea

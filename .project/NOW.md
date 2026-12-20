@@ -1,12 +1,13 @@
 # Now
 
 Focus:
-- ADR-006 One policy hub decides, the kernel enforces, and the cgroup is the subject
+- I012 Test harness: start an image in a virtual machine and check it without an operator
 
 Next:
-- I001 First-boot trust: TLS certificate and first login before a user exists
-- Accept or change ADR-001, ADR-002, ADR-003
-- I002
-- I003
+- Spikes for the proposed decisions: ADR-006, ADR-007, ADR-008, ADR-009
+- Debian packages of farglass and jad (ADR-012)
+- I008 Threat model
+- I014 jad as a part of the farglass shell
 
 Blockers:
+- I012 needs SSH access to the Mac with QEMU and swtpm

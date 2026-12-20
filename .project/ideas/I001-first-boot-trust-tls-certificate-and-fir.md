@@ -1,9 +1,9 @@
 ---
 id: I001
 title: First-boot trust: TLS certificate and first login before a user exists
-status: open
+status: promoted
 tags: [security, first-boot]
-promoted_to:
+promoted_to: ADR-013
 ---
 
 ## Idea

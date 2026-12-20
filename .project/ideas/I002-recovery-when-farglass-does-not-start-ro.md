@@ -1,9 +1,9 @@
 ---
 id: I002
 title: Recovery when farglass does not start: rollback and emergency path
-status: open
+status: promoted
 tags: [update, recovery]
-promoted_to:
+promoted_to: ADR-009
 ---
 
 ## Idea

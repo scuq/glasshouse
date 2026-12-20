@@ -1,9 +1,9 @@
 ---
 id: I003
 title: Where Linux apps come from on a read-only root
-status: open
+status: promoted
 tags: [apps]
-promoted_to:
+promoted_to: ADR-011
 ---
 
 ## Idea

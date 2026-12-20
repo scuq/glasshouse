@@ -7,10 +7,13 @@ promoted_to:
 ---
 
 ## Idea
-Decide the pipeline in five points:
+Two points have a decision for the start:
 
-- Where the scheduled build runs.
-- Where the image key and the Secure Boot key are.
+- The scheduled build runs in GitHub Actions. Its runners have KVM for the boot tests.
+- The image key and the Secure Boot key are secrets of that build. A person who controls the repository can sign an image. Before a machine holds real data, the keys must move to a host or a token of the owner.
+
+Three points are open:
+
 - How a machine finds and checks a new image.
 - Which release channels exist.
 - How a build lists its packages and their known defects.

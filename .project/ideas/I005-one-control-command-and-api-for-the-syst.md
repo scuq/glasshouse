@@ -1,13 +1,15 @@
 ---
 id: I005
-title: One control command and API for the system
-status: open
+title: ghctl: a command-line client for the API of the admin service
+status: promoted
 tags: [admin]
-promoted_to:
+promoted_to: ADR-009
 ---
 
 ## Idea
-One command and one API administer the machine: install, update, rollback, users, sessions, network. farglassctl is the start. The name must be short. glasshousectl is long, and gh is the GitHub command.
+The admin service gives the API of the machine (ADR-009).
+`ghctl` uses that API from a different computer: update, rollback, users, sessions, policy, backup.
+It is a Go program, and it changes the machine configuration only through the API (ADR-015).
 
 ## Why
-ADR-003 removes SSH. The operator and automation need a second door that is not the desktop.
+ADR-003 removes SSH. Automation needs a way to the machine that is not a web page.

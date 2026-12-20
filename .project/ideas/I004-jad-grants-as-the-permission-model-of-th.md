@@ -1,9 +1,9 @@
 ---
 id: I004
 title: jad grants as the permission model of the system
-status: open
+status: promoted
 tags: [jad, security]
-promoted_to:
+promoted_to: ADR-006
 ---
 
 ## Idea
