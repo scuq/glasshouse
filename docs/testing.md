@@ -37,9 +37,10 @@ The checks:
 
 1. farglass serves its login page on port 8443.
 2. The jad gateway answers on port 7433.
-3. `farglass-client` is not installed.
-4. jad runs for alice with no manual `jad install`. The test turns on linger for alice, which starts her user manager as a login does.
-5. A second run of `install.sh` changes nothing.
+3. `glasshouse-hub` runs in the mode observe.
+4. `farglass-client` is not installed.
+5. jad runs for alice with no manual `jad install`. The test turns on linger for alice, which starts her user manager as a login does.
+6. A second run of `install.sh` changes nothing.
 
 ### Hyper-V
 

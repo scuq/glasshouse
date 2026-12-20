@@ -3,9 +3,9 @@
 ## BLUF
 
 glasshouse will be a normal Debian installation that you use through a web browser.
-One install script installs farglass, jad, and the GNOME and KDE parts that Linux apps need, from the apt repositories of farglass and jad.
-The install script works, and the policy hub records each connection with its user and app.
-The hub has no apt repository yet, thus it installs only from a local build.
+One install script installs farglass, jad, the policy hub, and the GNOME and KDE parts that Linux apps need.
+The packages come from the apt repositories of farglass, jad, and glasshouse.
+The install script works, and the hub records each connection with its user and app and refuses none.
 Read `docs/install.md` first.
 
 ## Description
@@ -25,7 +25,7 @@ The users, the disk layout, and the disk encryption are those of the Debian inst
 
 farglass and jad each have a signed apt repository on GitHub Pages, for amd64 and arm64 (ADR-018, accepted).
 The install script adds the two repositories, installs `farglassctl` and `jad`, and runs `farglassctl install` for the farglass host.
-glasshouse has no apt repository of its own at the start.
+It also adds the signed apt repository of glasshouse and installs `glasshouse-hub` from it.
 
 ### The desktop and the apps
 
@@ -47,7 +47,7 @@ The kernel enforces the rules in four ways:
 - AppArmor confines each service (ADR-008, proposed).
 - The cgroup limits the memory of each user and each app (I007).
 
-The security core comes later as a package, in an apt repository of glasshouse.
+The security core is the package `glasshouse-hub`, in the apt repository of glasshouse.
 `docs/core.md` and `docs/security.md` give the design.
 
 ### The admin service
@@ -66,10 +66,10 @@ A machine can be on a LAN or on the public internet (ADR-004, accepted).
 ### The state
 
 Four decisions are accepted, and four are proposed.
-The install script and the test machine work on arm64 (F001, F002).
+The install script and the test machine work on amd64 and arm64, also in GitHub Actions (F001, F002).
 The hub knows each cgroup as a subject and records each connection with its subject in the journal (F004, F005).
 The first spikes ran, and `docs/security.md` gives their results.
-The apt repository of the hub needs a signing key (F003).
+Each release tag publishes the package of the hub in the signed apt repository of glasshouse (F003).
 
 The plan has five phases and 17 features:
 

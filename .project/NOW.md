@@ -1,10 +1,9 @@
 # Now
 
 Focus:
-- F003 Repository layout, eBPF build, and the package of the hub
+- F006 Varlink interface of the hub and the first ghctl
 
 Next:
-- F006 Varlink interface of the hub and the first ghctl
 
 Blockers:
 - F002: the CI workflow runs only after a push to GitHub

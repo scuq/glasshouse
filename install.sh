@@ -2,11 +2,11 @@
 # install.sh makes a minimal Debian a glasshouse machine (F001, ADR-016, ADR-018).
 #
 # It adds the apt repositories of farglass and jad, installs farglassctl, jad,
-# and the desktop parts that Linux apps need, installs the farglass host and
-# the jad gateway, and lets jad start for each user at the first login.
+# the desktop parts that Linux apps need, and the policy hub, installs the
+# farglass host and the jad gateway, and lets jad start for each user at the first login.
 # A second run changes nothing.
 #
-# usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--dry-run]
+# usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--no-hub] [--dry-run]
 set -eu
 
 # The fingerprints that the farglass and jad pages publish. A key file with a
@@ -15,6 +15,8 @@ FARGLASS_URL=https://scuq.github.io/farglass
 FARGLASS_FPR=77F77988560201DE61F2891303B2806BE2ABDFE0
 JAD_URL=https://scuq.github.io/jad
 JAD_FPR=6FFA71EFF8CEB5C5D88147E9175AD59699150889
+GLASSHOUSE_URL=https://scuq.github.io/glasshouse
+GLASSHOUSE_FPR=66AF569698C278B3BA64E7CC6616462EB0602A9C
 
 KEYRINGS=/usr/share/keyrings
 SOURCES=/etc/apt/sources.list.d
@@ -47,6 +49,7 @@ JAD_PARTS="podman uidmap libnss3-tools passt"
 
 users=""
 browser=chromium
+hub=true
 dry=false
 
 say() { printf 'glasshouse: %s\n' "$*"; }
@@ -62,7 +65,7 @@ run() {
 }
 
 usage() {
-	echo "usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--dry-run]" >&2
+	echo "usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--no-hub] [--dry-run]" >&2
 	exit 2
 }
 
@@ -77,6 +80,10 @@ while [ $# -gt 0 ]; do
 		[ $# -ge 2 ] || usage
 		browser=$2
 		shift 2
+		;;
+	--no-hub)
+		hub=false
+		shift
 		;;
 	--dry-run)
 		dry=true
@@ -184,17 +191,23 @@ EOF
 }
 add_repo farglass "$FARGLASS_URL" "$FARGLASS_FPR"
 add_repo jad "$JAD_URL" "$JAD_FPR"
+hub_parts=""
+if $hub; then
+	add_repo glasshouse "$GLASSHOUSE_URL" "$GLASSHOUSE_FPR"
+	# The hub records each connection and refuses nothing (mode observe).
+	hub_parts=glasshouse-hub
+fi
 
 # 3. The packages.
 browser_parts=""
 [ "$browser" = none ] || browser_parts=$browser
 parts=$(echo "$DESKTOP_PARTS" | awk 'NF {print $1}')
 # shellcheck disable=SC2086
-if $changed || [ -n "$(missing farglassctl jad $JAD_PARTS $parts $browser_parts)" ]; then
+if $changed || [ -n "$(missing farglassctl jad $JAD_PARTS $parts $browser_parts $hub_parts)" ]; then
 	run apt-get update -q
 fi
 # shellcheck disable=SC2086
-apt_install farglassctl jad $JAD_PARTS $parts $browser_parts
+apt_install farglassctl jad $JAD_PARTS $parts $browser_parts $hub_parts
 
 # 4. The farglass host. farglassctl install runs one time. After it, apt
 # updates farglassctl and farglassctl update updates the host (ADR-018).

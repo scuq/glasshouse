@@ -3,14 +3,14 @@
 ## BLUF
 
 `install.sh` makes a minimal Debian 12 or 13 a glasshouse machine in one run.
-It installs farglass, jad, and the desktop parts that Linux apps need, and jad starts for each user at the first login.
+It installs farglass, jad, the desktop parts that Linux apps need, and the policy hub, and jad starts for each user at the first login.
 A second run changes nothing.
-The policy hub is not a part of the install yet.
+The hub records each connection and refuses none.
 Install a minimal Debian without a desktop, then run the script as root.
 
 ## Usage
 
-**install.sh** [**--user** *user*]... [**--browser** **chromium** | **firefox-esr** | **none**] [**--dry-run**]
+**install.sh** [**--user** *user*]... [**--browser** **chromium** | **firefox-esr** | **none**] [**--no-hub**] [**--dry-run**]
 
 ## Description
 
@@ -18,9 +18,9 @@ The script does these steps:
 
 1. It checks that the machine runs Debian 12 or 13 on amd64 or arm64.
 2. It installs `curl` and `gpg` if they are missing.
-3. It downloads the keys of the farglass and jad repositories and compares each fingerprint with the fingerprint in the script.
+3. It downloads the keys of the farglass, jad, and glasshouse repositories and compares each fingerprint with the fingerprint in the script.
 4. It writes one source file for each repository. Each source permits only its own key.
-5. It installs `farglassctl`, `jad`, rootless podman with `passt` for the network of a container, the desktop parts, and the browser.
+5. It installs `farglassctl`, `jad`, `glasshouse-hub`, rootless podman with `passt` for the network of a container, the desktop parts, and the browser.
 6. It runs `farglassctl install` one time, which installs the farglass host from its signed release.
 7. It runs `jad gateway install` one time.
 8. It adds each user of `--user` to the groups `farglass-users` and `jad-users`.
@@ -40,7 +40,7 @@ To build the image later, write `JAD_IMAGE=never` to `/etc/default/glasshouse-ja
 
 ### Updates
 
-apt updates `farglassctl`, `jad`, and the desktop parts.
+apt updates `farglassctl`, `jad`, `glasshouse-hub`, and the desktop parts.
 `farglassctl update` updates the farglass host, because the farglass host is not a package.
 
 ### The desktop parts
@@ -72,6 +72,9 @@ The script installs these packages for Linux apps:
 `--browser` *name*
 : The web browser of the machine: `chromium`, `firefox-esr`, or `none`. The default is `chromium`, because the video redirection of farglass works with the host Chromium.
 
+`--no-hub`
+: Do not add the glasshouse repository and do not install `glasshouse-hub`.
+
 `--dry-run`
 : Show each change and do none. The script still downloads the keys to check them.
 
@@ -88,11 +91,11 @@ The script installs these packages for Linux apps:
 
 ## Files
 
-`/usr/share/keyrings/farglass.asc`, `/usr/share/keyrings/jad.asc`
-: The keys of the two repositories.
+`/usr/share/keyrings/farglass.asc`, `/usr/share/keyrings/jad.asc`, `/usr/share/keyrings/glasshouse.asc`
+: The keys of the three repositories.
 
-`/etc/apt/sources.list.d/farglass.sources`, `/etc/apt/sources.list.d/jad.sources`
-: The two sources.
+`/etc/apt/sources.list.d/farglass.sources`, `/etc/apt/sources.list.d/jad.sources`, `/etc/apt/sources.list.d/glasshouse.sources`
+: The three sources.
 
 `/etc/systemd/user/glasshouse-jad-setup.service`
 : The user unit that sets up jad at the first login.

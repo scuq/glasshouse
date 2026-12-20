@@ -179,6 +179,11 @@ cmd_check() {
 	else
 		fail "the jad gateway answers on port 7433"
 	fi
+	if on 'systemctl is-active -q glasshouse-hub && sudo journalctl -u glasshouse-hub -o cat | grep -q "mode observe"'; then
+		pass "glasshouse-hub runs in the mode observe"
+	else
+		fail "glasshouse-hub runs in the mode observe"
+	fi
 	if on '! dpkg-query -W -f "\${db:Status-Status}" farglass-client 2>/dev/null | grep -qx installed'; then
 		pass "farglass-client is not installed"
 	else
