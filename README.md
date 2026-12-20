@@ -1,42 +1,38 @@
-# glasshouse - a Linux system that is a desktop in a web browser from the first boot
+# glasshouse - a Debian system that is a desktop in a web browser
 
 ## BLUF
 
-glasshouse will be a small Debian system image that you use only through a web browser.
-The host runs the farglass desktop, jad, and a security core, and each app, also the Brave browser, runs in a container.
-One policy hub decides what each user and each app can reach, and the kernel enforces it.
-The repository holds the design records and no code, and no image exists.
-Read the records with `python3 .project/pmm board` first.
+glasshouse will be a normal Debian installation that you use through a web browser.
+One install script installs farglass, jad, and the GNOME and KDE parts that Linux apps need, from the apt repositories of farglass and jad.
+The install script works, and the policy hub records each connection with its user and app.
+The hub has no apt repository yet, thus it installs only from a local build.
+Read `docs/install.md` first.
 
 ## Description
 
-The global goal is Linux kernel to web: a kernel, a thin signed base, and a web browser as the only seat.
 farglass shows a Linux desktop in a web browser.
 jad runs each repo in one rootless podman container, with grants that end.
-glasshouse puts the two on one system image and adds a security core, an app service, and an admin service.
+glasshouse puts the two on one Debian machine and adds a security core.
 
-### The system image
+### The installation
 
-glasshouse is an appliance image, not a distribution (ADR-001, accepted).
-The base is a minimal Debian stable.
-mkosi builds the image with a read-only root, and a machine updates through two slots (ADR-002, accepted).
-farglass, jad, and the parts of glasshouse come into the image as Debian packages (ADR-012, accepted).
-A new image from the Debian security updates is the rolling release.
+glasshouse starts as a normal Debian stable installation (ADR-016, accepted).
+You install a minimal Debian with the standard installer, without a desktop.
+Then one install script installs farglass, jad, and the minimal GNOME and KDE parts that Linux apps need.
+Updates of jad and of `farglassctl` come through apt, and the farglass host updates through `farglassctl update`.
+jad starts for each user without a manual step.
+The users, the disk layout, and the disk encryption are those of the Debian installer.
 
-The image has no SSH server, no local desktop, no compiler, and no app.
-apt does not work on a machine that runs.
+farglass and jad each have a signed apt repository on GitHub Pages, for amd64 and arm64 (ADR-018, accepted).
+The install script adds the two repositories, installs `farglassctl` and `jad`, and runs `farglassctl install` for the farglass host.
+glasshouse has no apt repository of its own at the start.
 
 ### The desktop and the apps
 
-The client browser draws the shell of farglass (ADR-003, accepted).
+The client browser draws the shell of farglass.
+Linux apps are packages of the host, and farglass sends their windows to the shell.
+A web browser is one of these packages.
 jad is the editor and the development environment.
-Each app runs in a container, and farglass sends the windows of the app to the shell.
-
-An app is a recipe: a text file that names the base image, the packages, and what the app needs (ADR-011, accepted).
-The app service of glasshouse builds a container from the recipe, starts it, and builds it again for security updates.
-Brave is the first recipe and the web browser of the system.
-A user can write a recipe, for example for Firefox.
-A program runs only in a container: the home directories do not permit the start of a program file.
 
 ### The security core
 
@@ -51,28 +47,16 @@ The kernel enforces the rules in four ways:
 - AppArmor confines each service (ADR-008, proposed).
 - The cgroup limits the memory of each user and each app (I007).
 
-### Administration and rescue
+The security core comes later as a package, in an apt repository of glasshouse.
+`docs/core.md` and `docs/security.md` give the design.
 
-A second image, the admin image, holds the admin service (ADR-009, proposed).
-The admin service gives the API of the machine and a dashboard, sets the global policy, keeps the metrics, and controls updates and backups.
-It has its own port and its own login, and it needs no farglass.
-`ghctl` is the command-line client of that API.
-One TOML file declares the configuration of a machine, and the admin service applies it (ADR-015, accepted).
-Backups go to S3-compatible storage or to an SSH or SFTP server.
-If the two slots of the main system fail, the machine starts the admin image as a rescue system, with a separate login.
+### The admin service
 
-### The first boot and the users
-
-The first operator claims a new machine with a one-time PIN from the console or from the instance data of the hypervisor (ADR-013, accepted).
-The certificate comes from ACME with DNS-01 or from a certificate authority of the machine, and the operator selects which.
-The accounts are local records on the data partition, with passkeys (ADR-014, accepted).
-A directory service through OIDC comes later.
-
-### The data
-
-All data of a machine is on one data partition: btrfs on LUKS2, with snapshots for backups (ADR-010, accepted).
-The TPM unlocks it.
-Without a TPM, each boot asks for a passphrase on the console.
+A separate Go program, the admin service, shows the state, the metrics, and the security log of a machine on a dashboard (ADR-019, proposed).
+An operator changes the global policy there and gets alerts.
+It has its own port and its own operator accounts, and it is a client of the hub.
+`ghctl` is its command-line client.
+`docs/management.md` gives the design.
 
 ### Where it runs
 
@@ -81,25 +65,64 @@ A machine can be on a LAN or on the public internet (ADR-004, accepted).
 
 ### The state
 
-Eleven decisions are accepted.
-Four are proposed: the hub, the network zones, AppArmor, and the admin image.
-Each of the four names the spikes that must prove it, and no spike ran.
+Four decisions are accepted, and four are proposed.
+The install script and the test machine work on arm64 (F001, F002).
+The hub knows each cgroup as a subject and records each connection with its subject in the journal (F004, F005).
+The first spikes ran, and `docs/security.md` gives their results.
+The apt repository of the hub needs a signing key (F003).
+
+The plan has five phases and 17 features:
+
+- P01: a minimal Debian becomes glasshouse with one install script.
+- P02: the hub runs in the mode observe and shows each connection with its user and app.
+- P03: the hub enforces zones, grants, loopback separation, and the egress address.
+- P04: AppArmor profiles, the host baseline, and memory limits.
+- P05: the admin service with metrics, dashboard, policy changes, and alerts.
+
 These questions are open:
 
 - How the f9 SSH client becomes a shell app of farglass (I006).
-- How the machine limits and watches the memory of each cgroup (I007).
-- Which attackers the design stops (I008).
-- How a machine finds a new image, and which release channels exist (I011).
-- How a test starts and checks an image in a virtual machine (I012).
+- If the threat model in `docs/security.md` is complete (I008).
+- How a machine holds a package version, and where the keys of the repositories are (I011).
 - How jad becomes a part of the farglass shell, with one login (I014).
+
+### The image design, for later
+
+The first design was an appliance image with a read-only root and two slots.
+It had an admin image for rescue, an encrypted data partition, and apps only in containers.
+ADR-016 supersedes those decisions for a simple start.
+The decisions stay in the records for a later phase.
 
 ## Files
 
-- `.project/`: the design records: decisions, ideas, phases, and the current focus.
+- `install.sh`: the install script.
+- `test/vm.sh`: the test machine in QEMU.
+- `cmd/glasshouse-hub/`, `internal/`, `bpf/`: the hub and its eBPF programs.
+- `cmd/ghctl/`: the command-line client.
+- `packaging/`: the Debian package and the apt repository of the hub.
+- `tools/`: the development image with clang and QEMU.
+- `docs/install.md`: the install script.
+- `docs/testing.md`: the test machine and the checks.
+- `docs/core.md`: the hub, its subjects, and its interfaces.
+- `docs/security.md`: the zones, the grants, the confinement, and the threat model.
+- `docs/management.md`: the admin service, the metrics, and the dashboard.
+- `.project/`: the design records: decisions, features, ideas, phases, and the current focus.
 - `pmm.py`: the project memory manager that reads and changes the records.
 - `CLAUDE.md`: the rules for an AI agent in this repository.
 
 ## Examples
+
+Install glasshouse on a minimal Debian and let the user alice log in:
+
+    sudo sh install.sh --user alice
+
+Test the install script on a Debian test machine:
+
+    test/vm.sh test
+
+Run the tests and build the hub and its packages for amd64 and arm64:
+
+    make check debs
 
 Show the focus, the next steps, and the record counts:
 
@@ -107,11 +130,13 @@ Show the focus, the next steps, and the record counts:
 
 Show one decision:
 
-    python3 .project/pmm show ADR-006
+    python3 .project/pmm show ADR-016
 
 ## See also
 
+- `docs/core.md`
+- `docs/management.md`
+- `docs/security.md`
 - farglass
 - jad
-- mkosi(1)
-- systemd-sysupdate(8)
+- apt(8)
