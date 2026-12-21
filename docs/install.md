@@ -10,7 +10,7 @@ Install a minimal Debian without a desktop, then run the script as root.
 
 ## Usage
 
-**install.sh** [**--user** *user*]... [**--browser** **chromium** | **firefox-esr** | **none**] [**--no-hub**] [**--dry-run**]
+**install.sh** [**--user** *user*]... [**--browser** **chromium** | **firefox-esr** | **none**] [**--farglass-release** *tag*] [**--no-hub**] [**--dry-run**]
 
 ## Description
 
@@ -71,6 +71,10 @@ The script installs these packages for Linux apps:
 
 `--browser` *name*
 : The web browser of the machine: `chromium`, `firefox-esr`, or `none`. The default is `chromium`, because the video redirection of farglass works with the host Chromium.
+
+`--farglass-release` *tag*
+: The release of the farglass host to install, for example `v0.4.1`. The default is the newest release.
+The script reads it from the release page of github.com, because the GitHub API refuses many calls without a token from one address.
 
 `--no-hub`
 : Do not add the glasshouse repository and do not install `glasshouse-hub`.

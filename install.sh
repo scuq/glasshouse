@@ -6,7 +6,7 @@
 # farglass host and the jad gateway, and lets jad start for each user at the first login.
 # A second run changes nothing.
 #
-# usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--no-hub] [--dry-run]
+# usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--farglass-release TAG] [--no-hub] [--dry-run]
 set -eu
 
 # The fingerprints that the farglass and jad pages publish. A key file with a
@@ -50,6 +50,7 @@ JAD_PARTS="podman uidmap libnss3-tools passt"
 users=""
 browser=chromium
 hub=true
+farglass_release=""
 dry=false
 
 say() { printf 'glasshouse: %s\n' "$*"; }
@@ -65,7 +66,7 @@ run() {
 }
 
 usage() {
-	echo "usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--no-hub] [--dry-run]" >&2
+	echo "usage: install.sh [--user USER]... [--browser chromium|firefox-esr|none] [--farglass-release TAG] [--no-hub] [--dry-run]" >&2
 	exit 2
 }
 
@@ -79,6 +80,11 @@ while [ $# -gt 0 ]; do
 	--browser)
 		[ $# -ge 2 ] || usage
 		browser=$2
+		shift 2
+		;;
+	--farglass-release)
+		[ $# -ge 2 ] || usage
+		farglass_release=$2
 		shift 2
 		;;
 	--no-hub)
@@ -219,7 +225,15 @@ if [ -x /usr/libexec/farglass/farglassd ]; then
 		fi
 	done
 else
+	# farglassctl finds the newest release through api.github.com, which
+	# refuses a caller without a token after 60 calls in one hour from one
+	# address. The release page of github.com gives the tag with no limit.
+	if [ -z "$farglass_release" ]; then
+		farglass_release=$(curl -fsSI --proto '=https' https://github.com/scuq/farglass/releases/latest |
+			tr -d '\r' | sed -n 's|^[Ll]ocation: .*/releases/tag/\(v[0-9][0-9A-Za-z.~+-]*\)$|\1|p') || true
+	fi
 	set -- install
+	[ -z "$farglass_release" ] || set -- "$@" --release "$farglass_release"
 	for u in $users; do set -- "$@" --user "$u"; done
 	say "install the farglass host"
 	run farglassctl "$@"
